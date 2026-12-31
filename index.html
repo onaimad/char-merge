@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>字合 · Traditional Character Merge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1><span class="logo">字合</span> Character Merge</h1>
+    <p class="tagline">A Little Alchemy–style game for learning Traditional Chinese characters (繁體中文). Combine radicals and components to discover new characters.</p>
+    <div class="progress">
+      <span id="progress-text"></span>
+      <div class="bar"><div id="progress-fill"></div></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="workbench" aria-label="Merge board">
+      <div class="slot" id="slot-0" title="Click to clear"></div>
+      <span class="operator">+</span>
+      <div class="slot" id="slot-1" title="Click to clear"></div>
+      <span class="operator">=</span>
+      <div class="slot result" id="result-slot"></div>
+    </section>
+    <p id="message" role="status"></p>
+    <section id="details" aria-live="polite"></section>
+
+    <div class="actions">
+      <button id="hint-button" type="button">Hint</button>
+      <button id="reset-button" type="button">Reset progress</button>
+    </div>
+
+    <section id="collection">
+      <h2>Starter elements</h2>
+      <div id="base-panel" class="element-grid"></div>
+      <h2>Discovered elements</h2>
+      <div id="discovered-panel" class="element-grid"></div>
+      <p id="hidden-count"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p id="content-info"></p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
