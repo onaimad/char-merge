@@ -18,9 +18,17 @@ Then visit http://localhost:8000.
 
 - **Drag** an element (or click it) into one of the two slots on the merge board.
 - When both slots are filled, the game tries to combine them.
-- Successful combos unlock a new element with pinyin, meaning, and its build recipe; failed combos just fizzle.
+- Successful combos unlock a new character with pinyin, meaning, and its build recipe; failed combos just fizzle.
 - **Hint** suggests a combinable pair; **Reset progress** starts over. Progress is saved in `localStorage`.
-- Elements marked **繁** have a different Simplified form, shown on their detail card.
+- Characters marked **繁** have a different Simplified form, shown on their detail card.
+
+## Progression
+
+- You start with only **8 starter elements**: 一 人 口 木 日 十 子 女.
+- Progress is divided into **missions of 20 new character discoveries** each (the final mission covers the remaining 13).
+- Completing missions 1–3 unlocks **new base elements as mission rewards** — they appear greyed out with 🔒 in the element panel until unlocked.
+- Discover all 73 characters to complete all 4 missions.
+- A simulation test guarantees every mission threshold is reachable without dead-ends.
 
 ## Content notes
 

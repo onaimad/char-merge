@@ -9,11 +9,12 @@
 <body>
   <header>
     <h1><span class="logo">字合</span> Character Merge</h1>
-    <p class="tagline">A Little Alchemy–style game for learning Traditional Chinese characters (繁體中文). Combine radicals and components to discover new characters.</p>
+    <p class="tagline">A Little Alchemy–style game for learning Traditional Chinese characters (繁體中文). Combine radicals and components to discover new characters, complete missions, and unlock new elements.</p>
     <div class="progress">
       <span id="progress-text"></span>
       <div class="bar"><div id="progress-fill"></div></div>
     </div>
+    <p id="mission-banner"></p>
   </header>
 
   <main>
@@ -33,9 +34,13 @@
     </div>
 
     <section id="collection">
-      <h2>Starter elements</h2>
+      <h2>Elements</h2>
       <div id="base-panel" class="element-grid"></div>
-      <h2>Discovered elements</h2>
+      <div id="locked-section">
+        <h2>Locked elements <span class="muted">(mission rewards)</span></h2>
+        <div id="locked-panel" class="element-grid"></div>
+      </div>
+      <h2>Discovered characters</h2>
       <div id="discovered-panel" class="element-grid"></div>
       <p id="hidden-count"></p>
     </section>

@@ -188,6 +188,16 @@ const RECIPES = [
   { a: '比', b: '門', result: '閉' }
 ];
 
+const MISSION_SIZE = 20;
+
+const STARTERS = ['一', '人', '口', '木', '日', '十', '子', '女'];
+
+const UNLOCK_GROUPS = [
+  { mission: 1, elements: ['丨', '月', '水', '火', '大', '也', '生'] },
+  { mission: 2, elements: ['白', '目', '心', '力', '寸', '言', '五', '雨', '亡', '鳥', '門', '見', '儿', '禾'] },
+  { mission: 3, elements: ['魚', '羊', '又', '我', '耳', '舌', '竹', '比'] }
+];
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ELEMENTS, RECIPES };
+  module.exports = { ELEMENTS, RECIPES, MISSION_SIZE, STARTERS, UNLOCK_GROUPS };
 }
