@@ -1,18 +1,28 @@
 const STORAGE_KEY = 'zihe.discovered.v1';
 const ELEMENT_CHARS = Object.keys(ELEMENTS);
-const BASE_CHARS = ELEMENT_CHARS.filter((c) => ELEMENTS[c].base);
-const TOTAL = ELEMENT_CHARS.length;
+const CRAFTED_CHARS = ELEMENT_CHARS.filter((c) => !ELEMENTS[c].base);
+const TOTAL_CRAFTED = CRAFTED_CHARS.length;
+
+const MISSION_TARGETS = [];
+for (let m = 1; ; m++) {
+  const target = Math.min(m * MISSION_SIZE, TOTAL_CRAFTED);
+  MISSION_TARGETS.push(target);
+  if (target >= TOTAL_CRAFTED) break;
+}
 
 const state = {
-  discovered: new Set(BASE_CHARS),
+  discovered: new Set(),
   slots: [null, null],
   merging: false,
 };
 
 const ui = {
   basePanel: document.getElementById('base-panel'),
+  lockedPanel: document.getElementById('locked-panel'),
+  lockedSection: document.getElementById('locked-section'),
   discoveredPanel: document.getElementById('discovered-panel'),
   hiddenCount: document.getElementById('hidden-count'),
+  missionBanner: document.getElementById('mission-banner'),
   slots: [document.getElementById('slot-0'), document.getElementById('slot-1')],
   result: document.getElementById('result-slot'),
   message: document.getElementById('message'),
@@ -29,17 +39,42 @@ function loadProgress() {
       if (ELEMENTS[char] && !ELEMENTS[char].base) state.discovered.add(char);
     }
   } catch (err) {
-    state.discovered = new Set(BASE_CHARS);
+    state.discovered = new Set();
   }
 }
 
 function saveProgress() {
   try {
-    const crafted = [...state.discovered].filter((c) => !ELEMENTS[c].base);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(crafted));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.discovered]));
   } catch (err) {
     return;
   }
+}
+
+function unlockedBases() {
+  const set = new Set(STARTERS);
+  for (const group of UNLOCK_GROUPS) {
+    if (state.discovered.size >= group.mission * MISSION_SIZE) {
+      for (const c of group.elements) set.add(c);
+    }
+  }
+  return set;
+}
+
+function isComponentAvailable(char, unlocked) {
+  return ELEMENTS[char].base ? unlocked.has(char) : state.discovered.has(char);
+}
+
+function missionStatus() {
+  const count = state.discovered.size;
+  const completed = MISSION_TARGETS.filter((t) => count >= t).length;
+  if (completed >= MISSION_TARGETS.length) {
+    return `All ${MISSION_TARGETS.length} missions complete — every character discovered!`;
+  }
+  const index = completed + 1;
+  const prev = completed === 0 ? 0 : MISSION_TARGETS[completed - 1];
+  const target = MISSION_TARGETS[completed];
+  return `Mission ${index} of ${MISSION_TARGETS.length}: discover ${target - prev} new characters (${count - prev}/${target - prev})`;
 }
 
 function elementButton(char) {
@@ -62,16 +97,34 @@ function elementButton(char) {
   return btn;
 }
 
-function renderPanel() {
-  ui.basePanel.replaceChildren(...BASE_CHARS.map(elementButton));
+function lockedButton(char, mission) {
+  const data = ELEMENTS[char];
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'element locked';
+  btn.disabled = true;
+  btn.title = `${char} · ${data.pinyin} · locked — complete Mission ${mission} to unlock`;
+  btn.innerHTML = `<span class="char">${char}</span><span class="pinyin">${data.pinyin}</span><span class="lock-label">🔒 Mission ${mission}</span>`;
+  return btn;
+}
+
+function renderPanels() {
+  const unlocked = unlockedBases();
+  const availableBases = ELEMENT_CHARS.filter((c) => ELEMENTS[c].base && unlocked.has(c));
+  const lockedBases = ELEMENT_CHARS.filter((c) => ELEMENTS[c].base && !unlocked.has(c));
+  ui.basePanel.replaceChildren(...availableBases.map(elementButton));
+  ui.lockedPanel.replaceChildren(...lockedBases.map((c) => {
+    const group = UNLOCK_GROUPS.find((g) => g.elements.includes(c));
+    return lockedButton(c, group.mission);
+  }));
+  ui.lockedSection.style.display = lockedBases.length ? '' : 'none';
   const crafted = [...state.discovered]
-    .filter((c) => !ELEMENTS[c].base)
     .sort((a, b) => ELEMENTS[a].pinyin.localeCompare(ELEMENTS[b].pinyin));
   ui.discoveredPanel.replaceChildren(...crafted.map(elementButton));
-  const hidden = TOTAL - state.discovered.size;
+  const hidden = TOTAL_CRAFTED - state.discovered.size;
   ui.hiddenCount.textContent = hidden === 0
-    ? 'Every element discovered — 你太厲害了!'
-    : `${hidden} element${hidden === 1 ? '' : 's'} still hidden — keep merging!`;
+    ? 'Every character discovered — 你太厲害了!'
+    : `${hidden} characters still hidden — keep merging!`;
 }
 
 function renderSlots() {
@@ -92,18 +145,20 @@ function renderSlots() {
 }
 
 function renderProgress() {
-  ui.progressText.textContent = `${state.discovered.size} / ${TOTAL} elements discovered`;
-  ui.progressFill.style.width = `${(state.discovered.size / TOTAL) * 100}%`;
+  ui.progressText.textContent = `${state.discovered.size} / ${TOTAL_CRAFTED} characters discovered`;
+  ui.progressFill.style.width = `${(state.discovered.size / TOTAL_CRAFTED) * 100}%`;
+  ui.missionBanner.textContent = missionStatus();
 }
 
 function renderAll() {
-  renderPanel();
+  renderPanels();
   renderSlots();
   renderProgress();
 }
 
 function addToSlots(char) {
   if (state.merging) return;
+  if (ELEMENTS[char].base && !unlockedBases().has(char)) return;
   const index = state.slots.indexOf(null);
   if (index === -1) return;
   state.slots[index] = char;
@@ -132,11 +187,29 @@ function attemptMerge() {
     showFailure();
     return;
   }
+  const before = state.discovered.size;
   const isNew = !state.discovered.has(recipe.result);
   state.discovered.add(recipe.result);
   saveProgress();
   showResult(recipe.result, `${a} + ${b} = ${recipe.result}`, isNew);
   renderAll();
+  announceProgress(before);
+}
+
+function announceProgress(before) {
+  const after = state.discovered.size;
+  for (const group of UNLOCK_GROUPS) {
+    const threshold = group.mission * MISSION_SIZE;
+    if (before < threshold && after >= threshold) {
+      ui.message.textContent = `Mission ${group.mission} complete! Unlocked: ${group.elements.join(' ')}`;
+      ui.message.className = 'success';
+      return;
+    }
+  }
+  if (before < TOTAL_CRAFTED && after >= TOTAL_CRAFTED) {
+    ui.message.textContent = 'All missions complete — every character discovered! 你太厲害了!';
+    ui.message.className = 'success';
+  }
 }
 
 function showResult(char, formula, isNew) {
@@ -179,8 +252,9 @@ function showDetailsDefault() {
 
 function showHint() {
   if (state.merging) return;
+  const unlocked = unlockedBases();
   const candidates = RECIPES.filter((r) =>
-    !state.discovered.has(r.result) && state.discovered.has(r.a) && state.discovered.has(r.b));
+    !state.discovered.has(r.result) && isComponentAvailable(r.a, unlocked) && isComponentAvailable(r.b, unlocked));
   if (candidates.length === 0) {
     ui.message.textContent = 'No hints right now — discover more elements first!';
     ui.message.className = '';
@@ -199,8 +273,8 @@ function showHint() {
 }
 
 function resetProgress() {
-  if (!window.confirm('Reset all progress and hide every discovered element again?')) return;
-  state.discovered = new Set(BASE_CHARS);
+  if (!window.confirm('Reset all progress and hide every discovered character again?')) return;
+  state.discovered = new Set();
   state.slots = [null, null];
   saveProgress();
   ui.result.replaceChildren();
@@ -224,6 +298,7 @@ function init() {
       if (state.merging) return;
       const char = event.dataTransfer.getData('text/plain');
       if (!ELEMENTS[char]) return;
+      if (ELEMENTS[char].base && !unlockedBases().has(char)) return;
       state.slots[i] = char;
       renderSlots();
       maybeMerge();
@@ -231,7 +306,7 @@ function init() {
   });
   document.getElementById('hint-button').addEventListener('click', showHint);
   document.getElementById('reset-button').addEventListener('click', resetProgress);
-  ui.contentInfo.textContent = `${TOTAL} elements · ${RECIPES.length} recipes · Traditional Chinese (繁體)`;
+  ui.contentInfo.textContent = `${ELEMENT_CHARS.length} elements · ${RECIPES.length} recipes · ${MISSION_TARGETS.length} missions · Traditional Chinese (繁體)`;
   showDetailsDefault();
   renderAll();
 }
