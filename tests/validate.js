@@ -1,4 +1,4 @@
-const { ELEMENTS, RECIPES } = require('../data.js');
+const { ELEMENTS, RECIPES, MISSION_SIZE, STARTERS, UNLOCK_GROUPS } = require('../data.js');
 
 const errors = [];
 const chars = Object.keys(ELEMENTS);
@@ -10,6 +10,7 @@ for (const [char, data] of Object.entries(ELEMENTS)) {
 }
 
 const bases = chars.filter((c) => ELEMENTS[c].base);
+const crafted = chars.filter((c) => !ELEMENTS[c].base);
 const pairSeen = new Set();
 const available = new Set(bases);
 
@@ -28,9 +29,41 @@ for (const r of RECIPES) {
   available.add(r.result);
 }
 
-const crafted = chars.filter((c) => !ELEMENTS[c].base);
 for (const c of crafted) {
   if (!available.has(c)) errors.push(`${c}: crafted element never produced by any recipe`);
+}
+
+const grouped = [...STARTERS, ...UNLOCK_GROUPS.flatMap((g) => g.elements)];
+for (const b of bases) {
+  if (!grouped.includes(b)) errors.push(`${b}: base element missing from progression config`);
+}
+for (const c of grouped) {
+  if (!ELEMENTS[c]) errors.push(`Unknown element in progression config: ${c}`);
+  else if (!ELEMENTS[c].base) errors.push(`${c}: non-base element in progression config`);
+}
+if (new Set(grouped).size !== grouped.length) errors.push('Duplicate element in progression config');
+for (const g of UNLOCK_GROUPS) {
+  if (!Number.isInteger(g.mission) || g.mission < 1) errors.push(`Invalid mission number in unlock group: ${g.mission}`);
+}
+
+const simulated = new Set();
+const isBaseUnlocked = (c) => STARTERS.includes(c)
+  || UNLOCK_GROUPS.some((g) => g.elements.includes(c) && simulated.size >= g.mission * MISSION_SIZE);
+let changed = true;
+while (changed) {
+  changed = false;
+  for (const r of RECIPES) {
+    if (simulated.has(r.result)) continue;
+    const okA = ELEMENTS[r.a].base ? isBaseUnlocked(r.a) : simulated.has(r.a);
+    const okB = ELEMENTS[r.b].base ? isBaseUnlocked(r.b) : simulated.has(r.b);
+    if (okA && okB) {
+      simulated.add(r.result);
+      changed = true;
+    }
+  }
+}
+if (simulated.size !== crafted.length) {
+  errors.push(`Progression deadlock: only ${simulated.size}/${crafted.length} characters reachable`);
 }
 
 const traditional = chars.filter((c) => ELEMENTS[c].simp);
@@ -41,4 +74,6 @@ if (errors.length) {
 }
 
 console.log(`OK: ${chars.length} elements (${bases.length} base, ${crafted.length} crafted), ${RECIPES.length} recipes.`);
+console.log(`Progression: ${STARTERS.length} starters, ${UNLOCK_GROUPS.length} unlock groups, mission size ${MISSION_SIZE}.`);
+console.log(`Simulation: all ${simulated.size} crafted characters reachable without deadlock.`);
 console.log(`Traditional-form elements with simplified reference: ${traditional.length} (${traditional.join(' ')})`);
