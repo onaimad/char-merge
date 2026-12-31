@@ -2,7 +2,7 @@
 
 A Little Alchemy–style browser game for learning **Traditional Chinese characters (繁體中文)**. Combine radicals and components to discover new characters — 木 + 子 = 李, 日 + 寺 = 時, 言 + 兌 = 說.
 
-Content: **110 elements** (37 starter elements, 73 discoverable characters) and **74 merge recipes**.
+Content: **162 elements** (51 base elements, 111 discoverable characters) and **112 merge recipes**.
 
 ## Play
 
@@ -24,15 +24,17 @@ Then visit http://localhost:8000.
 
 ## Progression
 
-- You start with only **8 starter elements**: 一 人 口 木 日 十 子 女.
-- Progress is divided into **missions of 20 new character discoveries** each (the final mission covers the remaining 13).
-- Completing missions 1–3 unlocks **new base elements as mission rewards** — they appear greyed out with 🔒 in the element panel until unlocked.
-- Discover all 73 characters to complete all 4 missions.
+- You start with **8 starter elements**: 一 人 口 木 日 十 子 女. Locked elements stay hidden — a single note shows the next mission reward instead of a wall of greyed-out cards.
+- Progress is divided into **missions of 20 new character discoveries** (6 missions in total, the last one shorter).
+- Characters are organized into **frequency bands** based on learner usefulness (HSK-style): early missions focus on common characters like 你, 是, 的, 在, 有, 和; later missions cover more specialized vocabulary.
+- **Mostly strict, partly free**: characters from later frequency bands stay locked (a 🔒 message explains when they unlock), but within unlocked bands you can merge freely.
+- Completing missions 1–4 unlocks **new base elements as mission rewards**.
+- Discover all 111 characters to finish all 6 missions.
 - A simulation test guarantees every mission threshold is reachable without dead-ends.
 
 ## Content notes
 
-- Every character is Traditional Chinese. 17 elements carry a simplified reference (時/时, 話/话, 雞/鸡, 聞/闻, 說/说, 閉/闭, 鳥/鸟, …).
+- Every character is Traditional Chinese. 20 elements carry a simplified reference (時/时, 話/话, 雞/鸡, 聞/闻, 說/说, 閉/闭, 鳥/鸟,馬/马, …).
 - 水 doubles as the water radical 氵 in recipes (江, 清, 活, 池, …).
 - Recipes follow standard character composition, e.g. 森 = 三木, 明 = 日 + 月, 他 = 亻 + 也.
 

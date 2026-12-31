@@ -108,7 +108,59 @@ const ELEMENTS = {
   '秋': { pinyin: 'qiū', meaning: 'autumn' },
   '兌': { pinyin: 'duì', meaning: 'pleased, joyful', note: 'Component of 說 (“to speak”).' },
   '說': { pinyin: 'shuō', meaning: 'to speak, to explain', simp: '说' },
-  '閉': { pinyin: 'bì', meaning: 'to close', simp: '闭' }
+  '閉': { pinyin: 'bì', meaning: 'to close', simp: '闭' },
+  '尔': { pinyin: 'ér', meaning: 'you (archaic)', base: true, note: 'Component of 你.' },
+  '正': { pinyin: 'zhèng', meaning: 'upright, correct', base: true },
+  '勺': { pinyin: 'sháo', meaning: 'spoon', base: true, note: 'Component of 的.' },
+  '才': { pinyin: 'cái', meaning: 'talent, ability', base: true },
+  '小': { pinyin: 'xiǎo', meaning: 'small', base: true },
+  '立': { pinyin: 'lì', meaning: 'to stand', base: true },
+  '夕': { pinyin: 'xī', meaning: 'evening', base: true },
+  '手': { pinyin: 'shǒu', meaning: 'hand', base: true },
+  '宀': { pinyin: 'mián', meaning: 'roof radical', base: true, note: 'Component of 安, 字, 空 and 守.' },
+  '馬': { pinyin: 'mǎ', meaning: 'horse', base: true, simp: '马' },
+  '可': { pinyin: 'kě', meaning: 'can, may', base: true },
+  '丿': { pinyin: 'piě', meaning: 'left-falling stroke', base: true },
+  '矢': { pinyin: 'shǐ', meaning: 'arrow', base: true },
+  '古': { pinyin: 'gǔ', meaning: 'ancient', base: true },
+  '你': { pinyin: 'nǐ', meaning: 'you' },
+  '是': { pinyin: 'shì', meaning: 'to be, is/are' },
+  '的': { pinyin: 'de', meaning: 'possessive particle' },
+  '在': { pinyin: 'zài', meaning: 'to be at, to exist' },
+  '有': { pinyin: 'yǒu', meaning: 'to have' },
+  '和': { pinyin: 'hé', meaning: 'and, harmony' },
+  '休': { pinyin: 'xiū', meaning: 'to rest' },
+  '主': { pinyin: 'zhǔ', meaning: 'main, master' },
+  '果': { pinyin: 'guǒ', meaning: 'fruit, result' },
+  '尖': { pinyin: 'jiān', meaning: 'pointed, tip' },
+  '知': { pinyin: 'zhī', meaning: 'to know' },
+  '空': { pinyin: 'kōng', meaning: 'empty, air' },
+  '語': { pinyin: 'yǔ', meaning: 'language', simp: '语' },
+  '吾': { pinyin: 'wú', meaning: 'I, me (literary)' },
+  '信': { pinyin: 'xìn', meaning: 'trust, letter' },
+  '您': { pinyin: 'nín', meaning: 'you (polite)' },
+  '名': { pinyin: 'míng', meaning: 'name' },
+  '位': { pinyin: 'wèi', meaning: 'position, seat' },
+  '做': { pinyin: 'zuò', meaning: 'to do, to make' },
+  '看': { pinyin: 'kàn', meaning: 'to look, to watch' },
+  '但': { pinyin: 'dàn', meaning: 'however, but' },
+  '付': { pinyin: 'fù', meaning: 'to entrust, to pay' },
+  '雷': { pinyin: 'léi', meaning: 'thunder' },
+  '百': { pinyin: 'bǎi', meaning: 'hundred' },
+  '季': { pinyin: 'jì', meaning: 'season' },
+  '支': { pinyin: 'zhī', meaning: 'branch, support' },
+  '河': { pinyin: 'hé', meaning: 'river' },
+  '何': { pinyin: 'hé', meaning: 'what, why' },
+  '守': { pinyin: 'shǒu', meaning: 'to guard, to keep' },
+  '睛': { pinyin: 'jīng', meaning: 'eyeball' },
+  '枝': { pinyin: 'zhī', meaning: 'branch (of a tree)' },
+  '安': { pinyin: 'ān', meaning: 'safe, peaceful' },
+  '字': { pinyin: 'zì', meaning: 'character, word' },
+  '媽': { pinyin: 'mā', meaning: 'mom', simp: '妈' },
+  '善': { pinyin: 'shàn', meaning: 'good, kind' },
+  '少': { pinyin: 'shǎo', meaning: 'few, little' },
+  '批': { pinyin: 'pī', meaning: 'to criticize, to approve' },
+  '仲': { pinyin: 'zhòng', meaning: 'second born, middle' }
 };
 
 const RECIPES = [
@@ -185,7 +237,45 @@ const RECIPES = [
   { a: '火', b: '禾', result: '秋' },
   { a: '二', b: '儿', result: '兌' },
   { a: '言', b: '兌', result: '說' },
-  { a: '比', b: '門', result: '閉' }
+  { a: '比', b: '門', result: '閉' },
+  { a: '亻', b: '尔', result: '你' },
+  { a: '日', b: '正', result: '是' },
+  { a: '白', b: '勺', result: '的' },
+  { a: '土', b: '才', result: '在' },
+  { a: '月', b: '又', result: '有' },
+  { a: '禾', b: '口', result: '和' },
+  { a: '亻', b: '木', result: '休' },
+  { a: '丨', b: '王', result: '主' },
+  { a: '田', b: '木', result: '果' },
+  { a: '小', b: '大', result: '尖' },
+  { a: '矢', b: '口', result: '知' },
+  { a: '宀', b: '工', result: '空' },
+  { a: '五', b: '口', result: '吾' },
+  { a: '言', b: '吾', result: '語' },
+  { a: '亻', b: '言', result: '信' },
+  { a: '亻', b: '心', result: '您' },
+  { a: '夕', b: '口', result: '名' },
+  { a: '亻', b: '立', result: '位' },
+  { a: '亻', b: '古', result: '做' },
+  { a: '手', b: '目', result: '看' },
+  { a: '亻', b: '旦', result: '但' },
+  { a: '亻', b: '寸', result: '付' },
+  { a: '雨', b: '田', result: '雷' },
+  { a: '一', b: '白', result: '百' },
+  { a: '禾', b: '子', result: '季' },
+  { a: '十', b: '又', result: '支' },
+  { a: '水', b: '可', result: '河' },
+  { a: '亻', b: '可', result: '何' },
+  { a: '宀', b: '寸', result: '守' },
+  { a: '目', b: '青', result: '睛' },
+  { a: '木', b: '支', result: '枝' },
+  { a: '宀', b: '女', result: '安' },
+  { a: '宀', b: '子', result: '字' },
+  { a: '女', b: '馬', result: '媽' },
+  { a: '羊', b: '言', result: '善' },
+  { a: '小', b: '丿', result: '少' },
+  { a: '手', b: '比', result: '批' },
+  { a: '亻', b: '中', result: '仲' }
 ];
 
 const MISSION_SIZE = 20;
@@ -193,11 +283,27 @@ const MISSION_SIZE = 20;
 const STARTERS = ['一', '人', '口', '木', '日', '十', '子', '女'];
 
 const UNLOCK_GROUPS = [
-  { mission: 1, elements: ['丨', '月', '水', '火', '大', '也', '生'] },
-  { mission: 2, elements: ['白', '目', '心', '力', '寸', '言', '五', '雨', '亡', '鳥', '門', '見', '儿', '禾'] },
-  { mission: 3, elements: ['魚', '羊', '又', '我', '耳', '舌', '竹', '比'] }
+  { mission: 1, elements: ['丨', '尔', '正', '白', '勺', '才', '月', '又', '禾', '也', '生', '火', '大', '儿', '小'] },
+  { mission: 2, elements: ['目', '心', '力', '寸', '言', '五', '舌', '水', '門', '見', '夕', '立', '古', '手', '亡', '矢', '宀'] },
+  { mission: 3, elements: ['耳', '鳥', '雨', '我', '丿', '可'] },
+  { mission: 4, elements: ['竹', '比', '魚', '羊', '馬'] }
 ];
 
+const MISSION_BANDS = [
+  ['二', '三', '土', '入', '八', '田', '呆', '只', '如', '好', '李', '林', '森', '本', '未', '末', '旦', '早', '王', '夫'],
+  ['你', '是', '的', '在', '有', '和', '他', '她', '地', '休', '主', '中', '工', '亻', '明', '星', '自', '友', '秋', '果', '天', '尖', '串', '仁', '太'],
+  ['知', '空', '想', '相', '情', '性', '思', '忘', '男', '時', '寺', '語', '吾', '話', '活', '問', '間', '現', '信', '您', '名', '位', '做', '看', '但', '忠', '池', '江', '付', '青'],
+  ['取', '聞', '雷', '百', '季', '支', '沐', '汪', '淡', '炎', '朋', '兌', '說', '河', '何', '守', '睛', '枝', '鵝', '鳴', '清'],
+  ['昌', '焱', '鮮', '雞', '閃', '答', '等', '閉', '安', '字', '媽', '善', '少', '批', '仲']
+];
+
+const MISSION_OF = {};
+MISSION_BANDS.forEach((band, index) => {
+  band.forEach((char) => {
+    MISSION_OF[char] = index + 1;
+  });
+});
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ELEMENTS, RECIPES, MISSION_SIZE, STARTERS, UNLOCK_GROUPS };
+  module.exports = { ELEMENTS, RECIPES, MISSION_SIZE, STARTERS, UNLOCK_GROUPS, MISSION_BANDS, MISSION_OF };
 }

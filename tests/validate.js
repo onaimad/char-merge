@@ -1,7 +1,9 @@
-const { ELEMENTS, RECIPES, MISSION_SIZE, STARTERS, UNLOCK_GROUPS } = require('../data.js');
+const { ELEMENTS, RECIPES, MISSION_SIZE, STARTERS, UNLOCK_GROUPS, MISSION_BANDS, MISSION_OF } = require('../data.js');
 
 const errors = [];
 const chars = Object.keys(ELEMENTS);
+const bases = chars.filter((c) => ELEMENTS[c].base);
+const crafted = chars.filter((c) => !ELEMENTS[c].base);
 
 for (const [char, data] of Object.entries(ELEMENTS)) {
   if (!data.pinyin) errors.push(`${char}: missing pinyin`);
@@ -9,8 +11,6 @@ for (const [char, data] of Object.entries(ELEMENTS)) {
   if (data.simp && data.simp === char) errors.push(`${char}: simp field duplicates the traditional char`);
 }
 
-const bases = chars.filter((c) => ELEMENTS[c].base);
-const crafted = chars.filter((c) => !ELEMENTS[c].base);
 const pairSeen = new Set();
 const available = new Set(bases);
 
@@ -46,7 +46,22 @@ for (const g of UNLOCK_GROUPS) {
   if (!Number.isInteger(g.mission) || g.mission < 1) errors.push(`Invalid mission number in unlock group: ${g.mission}`);
 }
 
+const bandSeen = new Set();
+MISSION_BANDS.forEach((band, index) => {
+  band.forEach((c) => {
+    if (!ELEMENTS[c]) errors.push(`Mission band ${index + 1}: unknown element ${c}`);
+    else if (ELEMENTS[c].base) errors.push(`Mission band ${index + 1}: base element ${c} cannot be a discovery`);
+    if (bandSeen.has(c)) errors.push(`${c}: assigned to more than one mission band`);
+    bandSeen.add(c);
+  });
+});
+for (const c of crafted) {
+  if (!bandSeen.has(c)) errors.push(`${c}: crafted element missing from mission bands`);
+}
+
+const numMissions = Math.ceil(crafted.length / MISSION_SIZE);
 const simulated = new Set();
+const currentMission = () => Math.min(Math.floor(simulated.size / MISSION_SIZE) + 1, numMissions);
 const isBaseUnlocked = (c) => STARTERS.includes(c)
   || UNLOCK_GROUPS.some((g) => g.elements.includes(c) && simulated.size >= g.mission * MISSION_SIZE);
 let changed = true;
@@ -54,6 +69,7 @@ while (changed) {
   changed = false;
   for (const r of RECIPES) {
     if (simulated.has(r.result)) continue;
+    if (MISSION_OF[r.result] > currentMission()) continue;
     const okA = ELEMENTS[r.a].base ? isBaseUnlocked(r.a) : simulated.has(r.a);
     const okB = ELEMENTS[r.b].base ? isBaseUnlocked(r.b) : simulated.has(r.b);
     if (okA && okB) {
@@ -74,6 +90,7 @@ if (errors.length) {
 }
 
 console.log(`OK: ${chars.length} elements (${bases.length} base, ${crafted.length} crafted), ${RECIPES.length} recipes.`);
-console.log(`Progression: ${STARTERS.length} starters, ${UNLOCK_GROUPS.length} unlock groups, mission size ${MISSION_SIZE}.`);
-console.log(`Simulation: all ${simulated.size} crafted characters reachable without deadlock.`);
-console.log(`Traditional-form elements with simplified reference: ${traditional.length} (${traditional.join(' ')})`);
+console.log(`Progression: ${STARTERS.length} starters, ${UNLOCK_GROUPS.length} unlock groups, mission size ${MISSION_SIZE}, ${numMissions} missions.`);
+console.log(`Frequency bands: ${MISSION_BANDS.map((b, i) => `M${i + 1}=${b.length}`).join(', ')}.`);
+console.log(`Simulation: all ${simulated.size} characters reachable without deadlock.`);
+console.log(`Traditional-form elements with simplified reference: ${traditional.length}.`);
