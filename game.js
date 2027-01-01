@@ -2,6 +2,7 @@ const STORAGE_KEY = 'zihe.discovered.v1';
 const ELEMENT_CHARS = Object.keys(ELEMENTS);
 const CRAFTED_CHARS = ELEMENT_CHARS.filter((c) => !ELEMENTS[c].base);
 const TOTAL_CRAFTED = CRAFTED_CHARS.length;
+const NUM_MISSIONS = Math.ceil(TOTAL_CRAFTED / MISSION_SIZE);
 
 const MISSION_TARGETS = [];
 for (let m = 1; ; m++) {
@@ -18,17 +19,13 @@ const state = {
 
 const ui = {
   basePanel: document.getElementById('base-panel'),
-  lockedPanel: document.getElementById('locked-panel'),
-  lockedSection: document.getElementById('locked-section'),
+  unlockNote: document.getElementById('unlock-note'),
   discoveredPanel: document.getElementById('discovered-panel'),
-  hiddenCount: document.getElementById('hidden-count'),
   missionBanner: document.getElementById('mission-banner'),
   slots: [document.getElementById('slot-0'), document.getElementById('slot-1')],
   result: document.getElementById('result-slot'),
   message: document.getElementById('message'),
   details: document.getElementById('details'),
-  progressText: document.getElementById('progress-text'),
-  progressFill: document.getElementById('progress-fill'),
   contentInfo: document.getElementById('content-info'),
 };
 
@@ -65,16 +62,18 @@ function isComponentAvailable(char, unlocked) {
   return ELEMENTS[char].base ? unlocked.has(char) : state.discovered.has(char);
 }
 
+function currentMission() {
+  return Math.min(Math.floor(state.discovered.size / MISSION_SIZE) + 1, NUM_MISSIONS);
+}
+
 function missionStatus() {
   const count = state.discovered.size;
   const completed = MISSION_TARGETS.filter((t) => count >= t).length;
-  if (completed >= MISSION_TARGETS.length) {
-    return `All ${MISSION_TARGETS.length} missions complete — every character discovered!`;
-  }
+  if (completed >= MISSION_TARGETS.length) return { allDone: true };
   const index = completed + 1;
   const prev = completed === 0 ? 0 : MISSION_TARGETS[completed - 1];
   const target = MISSION_TARGETS[completed];
-  return `Mission ${index} of ${MISSION_TARGETS.length}: discover ${target - prev} new characters (${count - prev}/${target - prev})`;
+  return { allDone: false, index, current: count - prev, size: target - prev };
 }
 
 function elementButton(char) {
@@ -97,34 +96,20 @@ function elementButton(char) {
   return btn;
 }
 
-function lockedButton(char, mission) {
-  const data = ELEMENTS[char];
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'element locked';
-  btn.disabled = true;
-  btn.title = `${char} · ${data.pinyin} · locked — complete Mission ${mission} to unlock`;
-  btn.innerHTML = `<span class="char">${char}</span><span class="pinyin">${data.pinyin}</span><span class="lock-label">🔒 Mission ${mission}</span>`;
-  return btn;
-}
-
 function renderPanels() {
   const unlocked = unlockedBases();
   const availableBases = ELEMENT_CHARS.filter((c) => ELEMENTS[c].base && unlocked.has(c));
-  const lockedBases = ELEMENT_CHARS.filter((c) => ELEMENTS[c].base && !unlocked.has(c));
   ui.basePanel.replaceChildren(...availableBases.map(elementButton));
-  ui.lockedPanel.replaceChildren(...lockedBases.map((c) => {
-    const group = UNLOCK_GROUPS.find((g) => g.elements.includes(c));
-    return lockedButton(c, group.mission);
-  }));
-  ui.lockedSection.style.display = lockedBases.length ? '' : 'none';
-  const crafted = [...state.discovered]
-    .sort((a, b) => ELEMENTS[a].pinyin.localeCompare(ELEMENTS[b].pinyin));
+  const crafted = [...state.discovered].sort((a, b) =>
+    MISSION_OF[a] - MISSION_OF[b] || ELEMENTS[a].pinyin.localeCompare(ELEMENTS[b].pinyin));
   ui.discoveredPanel.replaceChildren(...crafted.map(elementButton));
-  const hidden = TOTAL_CRAFTED - state.discovered.size;
-  ui.hiddenCount.textContent = hidden === 0
-    ? 'Every character discovered — 你太厲害了!'
-    : `${hidden} characters still hidden — keep merging!`;
+  const nextGroup = UNLOCK_GROUPS.find((g) => state.discovered.size < g.mission * MISSION_SIZE);
+  if (nextGroup) {
+    ui.unlockNote.textContent = `🔒 Complete Mission ${nextGroup.mission} to unlock ${nextGroup.elements.length} more elements`;
+    ui.unlockNote.style.display = '';
+  } else {
+    ui.unlockNote.style.display = 'none';
+  }
 }
 
 function renderSlots() {
@@ -144,16 +129,24 @@ function renderSlots() {
   });
 }
 
-function renderProgress() {
-  ui.progressText.textContent = `${state.discovered.size} / ${TOTAL_CRAFTED} characters discovered`;
-  ui.progressFill.style.width = `${(state.discovered.size / TOTAL_CRAFTED) * 100}%`;
-  ui.missionBanner.textContent = missionStatus();
+function renderMission() {
+  const status = missionStatus();
+  if (status.allDone) {
+    ui.missionBanner.textContent = `All ${NUM_MISSIONS} missions complete — every character discovered! 你太厲害了!`;
+    return;
+  }
+  const dots = MISSION_TARGETS.map((_, i) => {
+    if (i + 1 < status.index) return '●';
+    if (i + 1 === status.index) return '◉';
+    return '○';
+  }).join(' ');
+  ui.missionBanner.innerHTML = `<strong>Mission ${status.index} of ${NUM_MISSIONS}</strong> · discover ${status.size} new characters (${status.current}/${status.size})<br><span class="mission-dots">${dots}</span>`;
 }
 
 function renderAll() {
   renderPanels();
   renderSlots();
-  renderProgress();
+  renderMission();
 }
 
 function addToSlots(char) {
@@ -185,6 +178,11 @@ function attemptMerge() {
   state.merging = false;
   if (!recipe) {
     showFailure();
+    return;
+  }
+  const resultMission = MISSION_OF[recipe.result];
+  if (resultMission > currentMission()) {
+    showLocked(recipe.result, resultMission);
     return;
   }
   const before = state.discovered.size;
@@ -230,8 +228,21 @@ function showResult(char, formula, isNew) {
       <p class="meaning">${data.meaning}</p>
       ${simpLine}
       ${noteLine}
+      <p class="note">Learner frequency band: Mission ${MISSION_OF[char]}</p>
       <p class="formula">${formula}</p>
     </div>`;
+}
+
+function showLocked(char, targetMission) {
+  ui.result.replaceChildren();
+  const span = document.createElement('span');
+  span.className = 'char wrong shake';
+  span.textContent = '🔒';
+  ui.result.append(span);
+  ui.message.textContent = `${char} comes in Mission ${targetMission} — focus on Mission ${currentMission()} characters for now!`;
+  ui.message.className = 'fail';
+  showDetailsDefault();
+  setTimeout(() => ui.result.replaceChildren(), 1200);
 }
 
 function showFailure() {
@@ -253,8 +264,10 @@ function showDetailsDefault() {
 function showHint() {
   if (state.merging) return;
   const unlocked = unlockedBases();
+  const mission = currentMission();
   const candidates = RECIPES.filter((r) =>
-    !state.discovered.has(r.result) && isComponentAvailable(r.a, unlocked) && isComponentAvailable(r.b, unlocked));
+    !state.discovered.has(r.result) && MISSION_OF[r.result] <= mission
+    && isComponentAvailable(r.a, unlocked) && isComponentAvailable(r.b, unlocked));
   if (candidates.length === 0) {
     ui.message.textContent = 'No hints right now — discover more elements first!';
     ui.message.className = '';
@@ -306,7 +319,7 @@ function init() {
   });
   document.getElementById('hint-button').addEventListener('click', showHint);
   document.getElementById('reset-button').addEventListener('click', resetProgress);
-  ui.contentInfo.textContent = `${ELEMENT_CHARS.length} elements · ${RECIPES.length} recipes · ${MISSION_TARGETS.length} missions · Traditional Chinese (繁體)`;
+  ui.contentInfo.textContent = 'Traditional Chinese (繁體) · characters ordered by learner frequency';
   showDetailsDefault();
   renderAll();
 }
